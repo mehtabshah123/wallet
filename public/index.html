@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Wallet System</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    input {
+      margin: 5px;
+      padding: 8px;
+    }
+
+    button {
+      padding: 8px 12px;
+      background: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: darkblue;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>💰 Wallet System</h2>
+
+<!-- Credit -->
+<h3>Credit Wallet</h3>
+<input id="c_id" placeholder="Client ID">
+<input id="c_amount" placeholder="Amount">
+<button onclick="credit()">Credit</button>
+
+<!-- Debit -->
+<h3>Debit Wallet</h3>
+<input id="d_id" placeholder="Client ID">
+<input id="d_amount" placeholder="Amount">
+<button onclick="debit()">Debit</button>
+
+<!-- Order -->
+<h3>Create Order</h3>
+<input id="o_id" placeholder="Client ID">
+<input id="o_amount" placeholder="Amount">
+<button onclick="createOrder()">Create Order</button>
+
+<!-- Result -->
+<p id="result"></p>
+
+<script>
+
+// ✅ Show message
+function showMessage(msg, isError = false) {
+  const result = document.getElementById("result");
+  result.style.color = isError ? "red" : "green";
+  result.innerText = msg;
+}
+
+
+// ✅ Credit
+async function credit() {
+  const client_id = document.getElementById("c_id").value;
+  const amount = document.getElementById("c_amount").value;
+
+  try {
+    const res = await fetch("/admin/wallet/credit", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ client_id, amount })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showMessage("❌ " + data.message, true);
+      return;
+    }
+
+    showMessage("✅ Credit Successful! Balance: " + data.balance);
+
+  } catch (err) {
+    showMessage("❌ Server Error", true);
+  }
+}
+
+
+// ✅ Debit
+async function debit() {
+  const client_id = document.getElementById("d_id").value;
+  const amount = document.getElementById("d_amount").value;
+
+  try {
+    const res = await fetch("/admin/wallet/debit", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ client_id, amount })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showMessage("❌ " + data.message, true);
+      return;
+    }
+
+    showMessage("✅ Debit Successful! Balance: " + data.balance);
+
+  } catch (err) {
+    showMessage("❌ Server Error", true);
+  }
+}
+
+
+// ✅ Create Order
+async function createOrder() {
+  const client_id = document.getElementById("o_id").value;
+  const amount = document.getElementById("o_amount").value;
+
+  try {
+    const res = await fetch("/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "client-id": client_id
+      },
+      body: JSON.stringify({ amount })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showMessage("❌ " + data.message, true);
+      return;
+    }
+
+    showMessage("✅ Order Created! Order ID: " + data.order._id);
+
+  } catch (err) {
+    showMessage("❌ Server Error", true);
+  }
+}
+
+</script>
+
+</body>
+</html>
